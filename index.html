@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>測試郵箱登入</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: system-ui; max-width: 400px; margin: 2rem auto; padding: 1rem; }
+        input, button { display: block; width: 100%; margin: 0.5rem 0; padding: 0.75rem; font-size: 1rem; }
+        button { background: #4a90e2; color: white; border: none; border-radius: 40px; cursor: pointer; }
+        .error { color: #c62828; margin-top: 0.5rem; }
+        .success { color: #2e7d32; margin-top: 0.5rem; }
+        hr { margin: 1rem 0; }
+    </style>
+</head>
+<body>
+    <h2>📧 郵箱登入測試</h2>
+    <div id="loginBox">
+        <input type="email" id="loginEmail" placeholder="電子郵件">
+        <input type="password" id="loginPassword" placeholder="密碼">
+        <button id="loginBtn">登入</button>
+        <div id="loginMsg" class="error"></div>
+    </div>
+    <hr>
+    <div id="registerBox">
+        <input type="email" id="regEmail" placeholder="電子郵件">
+        <input type="password" id="regPassword" placeholder="密碼 (至少6碼)">
+        <button id="regBtn">註冊</button>
+        <div id="regMsg" class="error"></div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://rsuguwhgzyyvhlehpqqu.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_GzujybP5fuV0p4O_ktBfLA_kmG-fCQL";
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // 登入
+        document.getElementById('loginBtn').onclick = async () => {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            document.getElementById('loginMsg').innerText = '';
+            if (!email || !password) {
+                document.getElementById('loginMsg').innerText = '請填寫郵箱和密碼';
+                return;
+            }
+            const { error } = await supabase.auth.signInWithPassword({ email, password });
+            if (error) {
+                document.getElementById('loginMsg').innerText = '登入失敗：' + error.message;
+            } else {
+                document.getElementById('loginMsg').style.color = '#2e7d32';
+                document.getElementById('loginMsg').innerText = '✅ 登入成功！正在跳轉...';
+                setTimeout(() => {
+                    alert('登入成功！您可以關閉此視窗，現在完整版APP應該能正常使用。');
+                    // 可選重新導向到主頁
+                }, 1000);
+            }
+        };
+
+        // 註冊
+        document.getElementById('regBtn').onclick = async () => {
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            document.getElementById('regMsg').innerText = '';
+            if (!email || !password) {
+                document.getElementById('regMsg').innerText = '請填寫郵箱和密碼';
+                return;
+            }
+            if (password.length < 6) {
+                document.getElementById('regMsg').innerText = '密碼至少6碼';
+                return;
+            }
+            const { error } = await supabase.auth.signUp({ email, password });
+            if (error) {
+                document.getElementById('regMsg').innerText = '註冊失敗：' + error.message;
+            } else {
+                document.getElementById('regMsg').style.color = '#2e7d32';
+                document.getElementById('regMsg').innerText = '✅ 註冊成功！請檢查郵箱驗證信（如未收到，可嘗試直接登入）。';
+            }
+        };
+    </script>
+</body>
+</html>
